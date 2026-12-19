@@ -157,9 +157,7 @@ function W.Refresh()
         row.name:SetText(spellName(action))
         row.icon:SetTexture(C_Spell.GetSpellTexture(W.Spell(action)) or 134400)
         if row.alt then
-            local alt = W.Spell(action) == action.spell and action.alternate or action.spell
-            row.alt:SetText("Also binds " .. (C_Spell.GetSpellName(alt) or
-                (alt == 418592 and "Lightning Rush" or "Whirling Surge")))
+            row.alt:SetText("Follows Skyriding skills")
         end
     end
     for slot, b in pairs(cells) do
@@ -351,7 +349,7 @@ local function buildPanel()
         W.CancelCapture()
         notice = nil
     end)
-    panel:SetScript("OnShow", W.Refresh)
+    panel:SetScript("OnShow", function() W.SyncSkill(); W.Refresh() end)
     -- Only the visible panel needs a status line. Flight overrides have no
     -- OnUpdate handler, timers, or combat-log listener.
     local elapsed = 0

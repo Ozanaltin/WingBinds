@@ -16,7 +16,41 @@ local install = [[
     end
 ]]
 
+-- Read only the Skyriding tree. Choice spells differ from castable spells.
+local cast = { [447981]=361584, [447982]=418592, [361584]=361584, [418592]=418592 }
+local cachedConfig, cachedNode
+local function readChoice()
+    local t = C_Traits
+    local config = t.GetConfigIDBySystemID(1)
+    if not config then return end
+    if cachedConfig ~= config then cachedConfig, cachedNode = config, nil end
+    local function inspect(id)
+        local node = t.GetNodeInfo(config, id)
+        if not node then return end
+        local committed = node.entryIDsWithCommittedRanks
+        local selected = committed and committed[1]
+        if not selected and node.activeEntry then selected = node.activeEntry.entryID end
+        if not selected then return end
+        local entry = t.GetEntryInfo(config, selected)
+        local def = entry and entry.definitionID and t.GetDefinitionInfo(entry.definitionID)
+        local spell = def and (cast[def.spellID] or cast[def.overriddenSpellID])
+        if spell then cachedNode = id; return spell end
+    end
+    if cachedNode then return inspect(cachedNode) end
+    local info = t.GetConfigInfo(config)
+    for _, tree in ipairs(info and info.treeIDs or {}) do
+        for _, id in ipairs(t.GetTreeNodes(tree) or {}) do
+            local spell = inspect(id)
+            if spell then return spell end
+        end
+    end
+end
+
 local function resolveBurst()
+    if C_Traits then
+        local ok, selected = pcall(readChoice)
+        if ok and selected then return selected end
+    end
     local base, rush = 361584, 418592
     local override = C_Spell.GetOverrideSpell(base)
     if issecretvalue and issecretvalue(override) then return W.burst or base end
@@ -74,6 +108,17 @@ local function refreshSpell()
     if W.Refresh then W.Refresh() end
 end
 
+W.SyncSkill = refreshSpell
+local queued = false
+local function afterCommit()
+    if queued then return end
+    queued = true
+    C_Timer.After(0.25, function()
+        queued = false
+        refreshSpell()
+    end)
+end
+
 local events = CreateFrame("Frame")
 events:RegisterEvent("PLAYER_LOGIN")
 events:SetScript("OnEvent", function(self, event)
@@ -91,7 +136,19 @@ events:SetScript("OnEvent", function(self, event)
         self:RegisterEvent("PLAYER_ENTERING_WORLD")
         self:RegisterEvent("PLAYER_MOUNT_DISPLAY_CHANGED")
         self:RegisterEvent("SPELLS_CHANGED")
+        self:RegisterEvent("TRAIT_CONFIG_UPDATED")
+        for _, name in ipairs({"TRAIT_NODE_CHANGED", "TRAIT_NODE_CHANGED_PARTIAL"}) do
+            if not C_EventUtils or not C_EventUtils.IsEventValid or C_EventUtils.IsEventValid(name) then
+                self:RegisterEvent(name)
+            end
+        end
         W.RegisterEditor()
+        afterCommit()
+    elseif event == "TRAIT_CONFIG_UPDATED" or event == "TRAIT_NODE_CHANGED" or event == "TRAIT_NODE_CHANGED_PARTIAL" then
+        if not InCombatLockdown() then
+            if event == "TRAIT_CONFIG_UPDATED" then refreshSpell() end
+            afterCommit()
+        end
     elseif event == "PLAYER_REGEN_DISABLED" then
         W.CancelCapture()
         W.Refresh()

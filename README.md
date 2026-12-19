@@ -4,7 +4,13 @@ Give Skyriding its own keyboard and mouse shortcuts. Your flight keys activate o
 
 ## Install
 
-[Download WingBinds-0.1.0.zip](https://github.com/Ozanaltin/WingBinds/raw/refs/heads/main/downloads/WingBinds-0.1.0.zip). Extract the WingBinds folder into `_retail_/Interface/AddOns`. Disable Skyriding Keybinds if installed, then launch WoW Retail and type `/wingbinds` or `/skybind`.
+[Download WingBinds-0.1.1.zip](https://github.com/Ozanaltin/WingBinds/raw/refs/heads/main/downloads/WingBinds-0.1.1.zip). Extract the WingBinds folder into `_retail_/Interface/AddOns`. Disable Skyriding Keybinds if installed, then launch WoW Retail and type `/wingbinds` or `/skybind`.
+
+## What's new in v0.1.1
+
+Switch between Whirling Surge and Lightning Rush in Skyriding Skills without rebinding either shortcut. WingBinds also checks your selection when you open the editor.
+
+**Known issue** — The editor may still show the previous skill’s icon after a switch. [Full changelog](CHANGELOG.md)
 
 ## Set your keys
 

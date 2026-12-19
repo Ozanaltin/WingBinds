@@ -1,4 +1,4 @@
-WingBinds 0.1.0
+WingBinds 0.1.1
 WoW Retail | Midnight 12.1.7 | Interface 120107
 
 GET STARTED
@@ -21,7 +21,7 @@ YOUR STARTING LAYOUT
     R    Second Wind
     5    Aerial Halt
 
-The burst key follows the active Skyriding ability the game reports.
+Both burst keys, the icon and the name follow your saved Skyriding choice.
 After changing the talent, dismount and mount again if necessary.
 WingBinds does not select talents or grant unlearned abilities.
 
