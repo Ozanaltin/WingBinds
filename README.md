@@ -1,0 +1,23 @@
+# WingBinds
+
+Give Skyriding its own keyboard and mouse shortcuts. Your flight keys activate on takeoff and release on landing, leaving your normal action bars intact.
+
+## Install
+
+Download **WingBinds-0.1.0.zip** from [Releases](https://github.com/Ozanaltin/WingBinds/releases/latest). Extract the WingBinds folder into `_retail_/Interface/AddOns`. Disable Skyriding Keybinds if installed, then launch WoW Retail and type `/wingbinds` or `/skybind`.
+
+## Set your keys
+
+Click a slot and press a key, a middle or side mouse button, or scroll the wheel. Shift, Ctrl and Alt work too. Each ability has two slots, so you can keep **4** for Skyward Ascent and add **Mouse 4** alongside it.
+
+| Ability | Default |
+| --- | --- |
+| Skyward Ascent | 4 |
+| Surge Forward | 2 |
+| Whirling Surge or Lightning Rush | 1 |
+| Second Wind | R |
+| Aerial Halt | 5 |
+
+Changes apply immediately outside combat, even in midair. Right-click to clear a slot. Swap duplicate keys, undo edits or pause the account-wide layout.
+
+Built by **Ozanarath** for Midnight 12.1.7. Inspired by [Skyriding Keybinds](https://www.curseforge.com/wow/addons/skyriding-keybinds) by KyrosKrane Sylvanblade. See [third-party notices](WingBinds/ThirdPartyNotices.txt).
