@@ -126,7 +126,7 @@ local function keyTooltip(self)
 end
 
 local function updateStatus(force)
-    local state = W.conflict and "Standby" or InCombatLockdown() and "Combat" or
+    local state = InCombatLockdown() and "Combat" or
         not W.db.enabled and "Paused" or not next(W.db.keys) and "No keys" or
         W.InFlight() and "In flight" or "Ready"
     if not force and lastState == state then return end
@@ -135,7 +135,6 @@ local function updateStatus(force)
     status:SetTextColor(unpack(ready and C.mint or C.gold))
     status:SetText(state)
     local messages = {
-        Standby = "Disable Skyriding Keybinds in AddOns, then reload your UI.",
         Combat = "Editing unlocks when combat ends.",
         Paused = "Your regular keys stay active during flight.",
         ["No keys"] = "Choose a slot below to add your first flight key.",
@@ -148,7 +147,7 @@ end
 function W.Refresh()
     if not panel or not panel:IsShown() then return end
     local unlocked = not InCombatLockdown()
-    pause:SetEnabled(unlocked and not W.conflict)
+    pause:SetEnabled(unlocked)
     pause.caption:SetText(W.db.enabled and "Pause" or "Resume")
     reset:SetEnabled(unlocked)
     undo:SetEnabled(unlocked and W.CanUndo())
@@ -385,9 +384,6 @@ function W.RegisterEditor()
     label(page, 20, 16, 420, 34, "WingBinds", 23, C.text)
     label(page, 20, 58, 520, 25, "Edit your Skyriding keys here or type /wingbinds.", 14, C.text)
     label(page, 20, 85, 540, 25, "Changes apply immediately outside combat and carry across characters.", 13, C.soft)
-    if W.conflict then
-        label(page, 20, 116, 550, 25, "Disable Skyriding Keybinds in AddOns and reload to activate WingBinds.", 13, C.gold)
-    end
     local launch = at(CreateFrame("Button", nil, page, "UIPanelButtonTemplate"), page, 20, 159, 205, 32)
     launch:SetText("Open binding editor")
     launch:SetScript("OnClick", function()

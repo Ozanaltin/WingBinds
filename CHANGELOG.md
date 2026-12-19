@@ -1,5 +1,9 @@
 # WingBinds changelog
 
+## v0.1.2
+
+WingBinds now activates independently of other addons. Removed the startup check, standby mode and related warnings. Your saved shortcuts are unchanged.
+
 ## v0.1.1
 
 - WingBinds now checks your Skyriding Skills selection when you switch between Whirling Surge and Lightning Rush.

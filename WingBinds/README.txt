@@ -1,4 +1,4 @@
-WingBinds 0.1.1
+WingBinds 0.1.2
 WoW Retail | Midnight 12.1.7 | Interface 120107
 
 GET STARTED
@@ -6,10 +6,7 @@ GET STARTED
 1. With World of Warcraft closed, extract the WingBinds folder into
    World of Warcraft\_retail_\Interface\AddOns\
    The file should be at AddOns\WingBinds\WingBinds.toc.
-2. At character selection, enable WingBinds and disable Skyriding Keybinds
-   on each character where you want WingBinds to manage flight keys.
-   If both addons load, you can still edit your layout. WingBinds stays
-   on standby until you disable the other addon and reload.
+2. Enable WingBinds at character selection. No additional addons are required.
 3. Enter the game and type /wingbinds or /skybind. You can also open the
    editor under Options > AddOns > WingBinds.
 
@@ -65,11 +62,4 @@ FIRST FLIGHT CHECK
 5. If a key is unresponsive, check the editor status, the selected talent,
    ability charges, and any mouse or action bar software using that key.
 
-To switch back, disable WingBinds, re-enable Skyriding Keybinds and reload.
-
-CREDITS
-
-Inspired by Skyriding Keybinds by KyrosKrane Sylvanblade and its flight-only
-control scheme. The starting keys follow Ozanarath's local configuration.
-The original project's license is included in ThirdPartyNotices.txt.
-WingBinds runs independently and requires no addon libraries.
+WingBinds by Ozanarath.

@@ -4,9 +4,11 @@ Give Skyriding its own keyboard and mouse shortcuts. Your flight keys activate o
 
 ## Install
 
-[Download WingBinds-0.1.1.zip](https://github.com/Ozanaltin/WingBinds/raw/refs/heads/main/downloads/WingBinds-0.1.1.zip). Extract the WingBinds folder into `_retail_/Interface/AddOns`. Disable Skyriding Keybinds if installed, then launch WoW Retail and type `/wingbinds` or `/skybind`.
+[Download WingBinds-0.1.2.zip](https://github.com/Ozanaltin/WingBinds/raw/refs/heads/main/downloads/WingBinds-0.1.2.zip). Extract the WingBinds folder into `_retail_/Interface/AddOns`. Launch WoW Retail and type `/wingbinds` or `/skybind`.
 
-## What's new in v0.1.1
+## What's new in v0.1.2
+
+WingBinds runs independently and uses only the WoW API. It no longer checks which addons are loaded. If two addons assign the same shortcut, their bindings may compete.
 
 Switch between Whirling Surge and Lightning Rush in Skyriding Skills without rebinding either shortcut. WingBinds also checks your selection when you open the editor.
 
@@ -26,4 +28,4 @@ Click a slot and press a key, a middle or side mouse button, or scroll the wheel
 
 Changes apply immediately outside combat, even in midair. Right-click to clear a slot. Swap duplicate keys, undo edits or pause the account-wide layout.
 
-Built by **Ozanarath** for Midnight 12.1.7. Inspired by [Skyriding Keybinds](https://www.curseforge.com/wow/addons/skyriding-keybinds) by KyrosKrane Sylvanblade. See [third-party notices](WingBinds/ThirdPartyNotices.txt).
+Built by **Ozanarath** for Midnight 12.1.7. See [third-party notices](WingBinds/ThirdPartyNotices.txt).

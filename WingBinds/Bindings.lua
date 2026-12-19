@@ -129,7 +129,7 @@ function W.Undo()
 end
 
 function W.Toggle()
-    if InCombatLockdown() or W.conflict then return end
+    if InCombatLockdown() then return end
     W.db.enabled = not W.db.enabled
     W.Apply()
 end

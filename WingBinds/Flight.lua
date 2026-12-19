@@ -90,7 +90,7 @@ function W.InFlight()
 end
 
 function W.Apply()
-    if InCombatLockdown() or W.conflict then return end
+    if InCombatLockdown() then return end
     if not flight then setup() end
     flight:SetAttribute("armed", W.db.enabled)
     for i, slot in ipairs(W.slots) do
@@ -124,10 +124,6 @@ events:RegisterEvent("PLAYER_LOGIN")
 events:SetScript("OnEvent", function(self, event)
     if event == "PLAYER_LOGIN" then
         W.Load()
-        W.conflict = C_AddOns.IsAddOnLoaded("SkyridingKeybinds")
-        if W.conflict then
-            print("|cff70e0ddWingBinds|r is on standby. Disable Skyriding Keybinds in AddOns and reload to use WingBinds.")
-        end
         refreshSpell()
         W.Apply()
         self:UnregisterEvent(event)
@@ -155,7 +151,7 @@ events:SetScript("OnEvent", function(self, event)
     else
         refreshSpell()
         -- Reloading while in combat defers secure frame creation until combat ends.
-        if not flight and not W.conflict then W.Apply() end
+        if not flight then W.Apply() end
         if event == "PLAYER_REGEN_ENABLED" then W.Refresh() end
     end
 end)
