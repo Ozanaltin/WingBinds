@@ -1,0 +1,12 @@
+## Interface: 120107
+## Title: WingBinds
+## Notes: Edit keys for Skyriding in flight. Type /wingbinds to open the editor.
+## Author: Ozanarath
+## Version: 0.1.0
+## IconTexture: Interface\Icons\Ability_DragonRiding_UpwardFlap01
+## Category: Action Bars
+## SavedVariables: WingBindsDB
+
+Bindings.lua
+Flight.lua
+Editor.lua

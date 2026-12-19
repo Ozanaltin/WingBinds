@@ -1,0 +1,104 @@
+local _, W = ...
+
+-- Only this frame owns overrides. Blizzard evaluates the flight condition
+-- even in combat. The same snippet runs explicitly after an in-flight edit.
+local flight, buttons = nil, {}
+local condition = "[vehicleui][possessbar][overridebar] ground; [bonusbar:5,flying] air; ground"
+local install = [[
+    self:ClearBindings()
+    if self:GetAttribute("armed") and self:GetAttribute("state-wingflight") == "air" then
+        for i = 1, self:GetAttribute("slots") do
+            local key = self:GetAttribute("key" .. i)
+            if key then
+                self:SetBindingClick(true, key, self:GetAttribute("target" .. i), "LeftButton")
+            end
+        end
+    end
+]]
+
+local function resolveBurst()
+    local base, rush = 361584, 418592
+    local override = C_Spell.GetOverrideSpell(base)
+    if issecretvalue and issecretvalue(override) then return W.burst or base end
+    if override == rush then return rush end
+    local hasRush, hasBase = C_SpellBook.IsSpellKnown(rush), C_SpellBook.IsSpellKnown(base)
+    if issecretvalue and (issecretvalue(hasRush) or issecretvalue(hasBase)) then return W.burst or base end
+    if hasRush and not hasBase then return rush end
+    return base
+end
+
+function W.Spell(action)
+    if action.alternate then return W.burst or action.spell end
+    return action.spell
+end
+
+local function setup()
+    flight = CreateFrame("Frame", "WingBindsFlightOwner", UIParent, "SecureHandlerStateTemplate")
+    for _, action in ipairs(W.actions) do
+        -- The identity is the ability, never a user-entered key.
+        local name = "WingBindsCast_" .. action.id
+        local button = CreateFrame("Button", name, UIParent, "SecureActionButtonTemplate")
+        button:RegisterForClicks("AnyDown", "AnyUp")
+        button:SetAttribute("type", "spell")
+        button:SetAttribute("spell", W.Spell(action))
+        buttons[action.id] = button
+    end
+    flight:SetAttribute("slots", #W.slots)
+    for i, slot in ipairs(W.slots) do
+        flight:SetAttribute("target" .. i, buttons[W.owner[slot].id]:GetName())
+    end
+    flight:SetAttribute("_onstate-wingflight", install)
+    RegisterStateDriver(flight, "wingflight", condition)
+end
+
+function W.InFlight()
+    return flight and flight:GetAttribute("state-wingflight") == "air" or false
+end
+
+function W.Apply()
+    if InCombatLockdown() or W.conflict then return end
+    if not flight then setup() end
+    flight:SetAttribute("armed", W.db.enabled)
+    for i, slot in ipairs(W.slots) do
+        flight:SetAttribute("key" .. i, W.db.keys[slot])
+    end
+    flight:Execute(install)
+end
+
+local function refreshSpell()
+    if InCombatLockdown() then return end
+    local nextSpell = resolveBurst()
+    if nextSpell == W.burst then return end
+    W.burst = nextSpell
+    if buttons.burst then buttons.burst:SetAttribute("spell", nextSpell) end
+    if W.Refresh then W.Refresh() end
+end
+
+local events = CreateFrame("Frame")
+events:RegisterEvent("PLAYER_LOGIN")
+events:SetScript("OnEvent", function(self, event)
+    if event == "PLAYER_LOGIN" then
+        W.Load()
+        W.conflict = C_AddOns.IsAddOnLoaded("SkyridingKeybinds")
+        if W.conflict then
+            print("|cff70e0ddWingBinds|r is on standby. Disable Skyriding Keybinds in AddOns and reload to use WingBinds.")
+        end
+        refreshSpell()
+        W.Apply()
+        self:UnregisterEvent(event)
+        self:RegisterEvent("PLAYER_REGEN_DISABLED")
+        self:RegisterEvent("PLAYER_REGEN_ENABLED")
+        self:RegisterEvent("PLAYER_ENTERING_WORLD")
+        self:RegisterEvent("PLAYER_MOUNT_DISPLAY_CHANGED")
+        self:RegisterEvent("SPELLS_CHANGED")
+        W.RegisterEditor()
+    elseif event == "PLAYER_REGEN_DISABLED" then
+        W.CancelCapture()
+        W.Refresh()
+    else
+        refreshSpell()
+        -- Reloading while in combat defers secure frame creation until combat ends.
+        if not flight and not W.conflict then W.Apply() end
+        if event == "PLAYER_REGEN_ENABLED" then W.Refresh() end
+    end
+end)
