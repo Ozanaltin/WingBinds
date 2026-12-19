@@ -4,7 +4,7 @@ Give Skyriding its own keyboard and mouse shortcuts. Your flight keys activate o
 
 ## Install
 
-Download **WingBinds-0.1.0.zip** from [Releases](https://github.com/Ozanaltin/WingBinds/releases/latest). Extract the WingBinds folder into `_retail_/Interface/AddOns`. Disable Skyriding Keybinds if installed, then launch WoW Retail and type `/wingbinds` or `/skybind`.
+[Download WingBinds-0.1.0.zip](https://github.com/Ozanaltin/WingBinds/raw/refs/heads/main/downloads/WingBinds-0.1.0.zip). Extract the WingBinds folder into `_retail_/Interface/AddOns`. Disable Skyriding Keybinds if installed, then launch WoW Retail and type `/wingbinds` or `/skybind`.
 
 ## Set your keys
 
