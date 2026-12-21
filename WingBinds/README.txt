@@ -1,4 +1,4 @@
-WingBinds 0.1.2
+WingBinds 0.1.3
 WoW Retail | Midnight 12.1.7 | Interface 120107
 
 GET STARTED

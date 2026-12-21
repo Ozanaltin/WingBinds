@@ -1,5 +1,9 @@
 # WingBinds changelog
 
+## v0.1.3
+
+Fixed a bug where the assigned Lightning Rush key did nothing even though the action bar button worked. WingBinds now follows the Skyriding bar slot for Lightning Rush or Whirling Surge. Your saved keys stay the same.
+
 ## v0.1.2
 
 WingBinds now activates independently of other addons. Removed the startup check, standby mode and related warnings. Your saved shortcuts are unchanged.

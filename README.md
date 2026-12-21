@@ -4,9 +4,13 @@ Give Skyriding its own keyboard and mouse shortcuts. Your flight keys activate o
 
 ## Install
 
-[Download WingBinds-0.1.2.zip](https://github.com/Ozanaltin/WingBinds/raw/refs/heads/main/downloads/WingBinds-0.1.2.zip). Extract the WingBinds folder into `_retail_/Interface/AddOns`. Launch WoW Retail and type `/wingbinds` or `/skybind`.
+[Download WingBinds-0.1.3.zip](https://github.com/Ozanaltin/WingBinds/raw/refs/heads/main/downloads/WingBinds-0.1.3.zip). Extract the WingBinds folder into `_retail_/Interface/AddOns`. Launch WoW Retail and type `/wingbinds` or `/skybind`.
 
-## What's new in v0.1.2
+## What's new in v0.1.3
+
+Fixed a bug where the assigned Lightning Rush key did nothing even though the action bar button worked. WingBinds now follows the Skyriding bar slot for Lightning Rush or Whirling Surge. Your saved keys stay the same.
+
+## Compatibility
 
 WingBinds runs independently and uses only the WoW API. It no longer checks which addons are loaded. If two addons assign the same shortcut, their bindings may compete.
 

@@ -10,7 +10,13 @@ local install = [[
         for i = 1, self:GetAttribute("slots") do
             local key = self:GetAttribute("key" .. i)
             if key then
-                self:SetBindingClick(true, key, self:GetAttribute("target" .. i), "LeftButton")
+                local target = self:GetAttribute("target" .. i)
+                local native = self:GetAttribute("nativeBurst")
+                if target == "WingBindsCast_burst" and native then
+                    self:SetBinding(true, key, native)
+                else
+                    self:SetBindingClick(true, key, target, "LeftButton")
+                end
             end
         end
     end
@@ -66,6 +72,24 @@ function W.Spell(action)
     return action.spell
 end
 
+-- The Skyriding bonus page starts at 121. Follow the actual burst slot.
+local function syncNative()
+    if not flight or InCombatLockdown() or not GetActionInfo then return end
+    local command
+    for i = 1, 12 do
+        local kind, id = GetActionInfo(120 + i)
+        if not (issecretvalue and (issecretvalue(kind) or issecretvalue(id)))
+            and kind == "spell" and (id == 418592 or id == 361584) then
+            command = "ACTIONBUTTON" .. i
+            break
+        end
+    end
+    if flight:GetAttribute("nativeBurst") ~= command then
+        flight:SetAttribute("nativeBurst", command)
+        flight:Execute(install)
+    end
+end
+
 local function setup()
     flight = CreateFrame("Frame", "WingBindsFlightOwner", UIParent, "SecureHandlerStateTemplate")
     for _, action in ipairs(W.actions) do
@@ -97,10 +121,12 @@ function W.Apply()
         flight:SetAttribute("key" .. i, W.db.keys[slot])
     end
     flight:Execute(install)
+    syncNative()
 end
 
 local function refreshSpell()
     if InCombatLockdown() then return end
+    syncNative()
     local nextSpell = resolveBurst()
     if nextSpell == W.burst then return end
     W.burst = nextSpell
@@ -121,7 +147,7 @@ end
 
 local events = CreateFrame("Frame")
 events:RegisterEvent("PLAYER_LOGIN")
-events:SetScript("OnEvent", function(self, event)
+events:SetScript("OnEvent", function(self, event, ...)
     if event == "PLAYER_LOGIN" then
         W.Load()
         refreshSpell()
@@ -132,6 +158,7 @@ events:SetScript("OnEvent", function(self, event)
         self:RegisterEvent("PLAYER_ENTERING_WORLD")
         self:RegisterEvent("PLAYER_MOUNT_DISPLAY_CHANGED")
         self:RegisterEvent("SPELLS_CHANGED")
+        self:RegisterEvent("ACTIONBAR_SLOT_CHANGED")
         self:RegisterEvent("TRAIT_CONFIG_UPDATED")
         for _, name in ipairs({"TRAIT_NODE_CHANGED", "TRAIT_NODE_CHANGED_PARTIAL"}) do
             if not C_EventUtils or not C_EventUtils.IsEventValid or C_EventUtils.IsEventValid(name) then
@@ -140,6 +167,9 @@ events:SetScript("OnEvent", function(self, event)
         end
         W.RegisterEditor()
         afterCommit()
+    elseif event == "ACTIONBAR_SLOT_CHANGED" then
+        local slot = ...
+        if not slot or slot == 0 or (slot >= 121 and slot <= 132) then syncNative() end
     elseif event == "TRAIT_CONFIG_UPDATED" or event == "TRAIT_NODE_CHANGED" or event == "TRAIT_NODE_CHANGED_PARTIAL" then
         if not InCombatLockdown() then
             if event == "TRAIT_CONFIG_UPDATED" then refreshSpell() end
