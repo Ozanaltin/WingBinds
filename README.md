@@ -33,3 +33,9 @@ Click a slot and press a key, a middle or side mouse button, or scroll the wheel
 Changes apply immediately outside combat, even in midair. Right-click to clear a slot. Swap duplicate keys, undo edits or pause the account-wide layout.
 
 Built by **Ozanarath** for Midnight 12.1.7. See [third-party notices](WingBinds/ThirdPartyNotices.txt).
+
+## Support this project
+
+If WingBinds helped you, you can support my work with an optional tip.
+
+[☕ Buy me a coffee](https://buymeacoffee.com/ozanaltin)
