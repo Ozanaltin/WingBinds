@@ -128,10 +128,12 @@ local function refreshSpell()
     if InCombatLockdown() then return end
     syncNative()
     local nextSpell = resolveBurst()
-    if nextSpell == W.burst then return end
-    W.burst = nextSpell
-    if buttons.burst then buttons.burst:SetAttribute("spell", nextSpell) end
-    if W.Refresh then W.Refresh() end
+    if nextSpell ~= W.burst then
+        W.burst = nextSpell
+        if buttons.burst then buttons.burst:SetAttribute("spell", nextSpell) end
+    end
+    -- Spell data can catch up after the trait ID has already changed.
+    if W.RefreshBurst then W.RefreshBurst() end
 end
 
 W.SyncSkill = refreshSpell

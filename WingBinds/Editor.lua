@@ -144,6 +144,20 @@ local function updateStatus(force)
     hint:SetText(ready and notice or messages[state])
 end
 
+local function refreshAbility(row)
+    local action = row.action
+    local texture, original = C_Spell.GetSpellTexture(W.Spell(action))
+    -- The editor describes the selected skill. Its override can still be
+    -- showing the previous skill while a Skyriding change settles.
+    if action.alternate and original and original ~= 0 then texture = original end
+    row.name:SetText(spellName(action))
+    row.icon:SetTexture(texture or 134400)
+end
+
+function W.RefreshBurst()
+    if panel and panel:IsShown() then refreshAbility(rows.burst) end
+end
+
 function W.Refresh()
     if not panel or not panel:IsShown() then return end
     local unlocked = not InCombatLockdown()
@@ -152,12 +166,7 @@ function W.Refresh()
     reset:SetEnabled(unlocked)
     undo:SetEnabled(unlocked and W.CanUndo())
     for _, action in ipairs(W.actions) do
-        local row = rows[action.id]
-        row.name:SetText(spellName(action))
-        row.icon:SetTexture(C_Spell.GetSpellTexture(W.Spell(action)) or 134400)
-        if row.alt then
-            row.alt:SetText("Follows Skyriding skills")
-        end
+        refreshAbility(rows[action.id])
     end
     for slot, b in pairs(cells) do
         local key = W.db.keys[slot]
@@ -319,12 +328,14 @@ local function buildPanel()
     for i, action in ipairs(W.actions) do
         local y = 152 + (i - 1) * 51
         rect(panel, 22, y, 574, 47, C.row, "ARTWORK")
-        local row = {}
+        local row = { action = action }
         rows[action.id] = row
         row.icon = icon(panel, 32, y + 7, 33)
         row.icon:SetDrawLayer("OVERLAY")
         row.name = label(panel, 77, y + (action.alternate and 3 or 11), 211, 24, "", 15, C.text)
-        if action.alternate then row.alt = label(panel, 77, y + 24, 211, 18, "", 12, C.soft) end
+        if action.alternate then
+            label(panel, 77, y + 24, 211, 18, "Follows Skyriding skills", 12, C.soft)
+        end
         for column = 1, 2 do
             local b = button(panel, 294 + (column - 1) * 154, y + 6, 144, 35, "", onSlot)
             b:RegisterForClicks("LeftButtonUp", "RightButtonUp")
