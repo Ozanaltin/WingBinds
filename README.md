@@ -18,7 +18,14 @@ Switch between Whirling Surge and Lightning Rush in Skyriding Skills without reb
 
 **Editor icon** — The v0.1.3 download can show the previous skill’s icon after a switch. This development branch uses the selected skill’s original icon and rechecks the visible row when spell data updates. Live verification is pending. [Full changelog](CHANGELOG.md)
 
-To check the development source offline, run `lua tests/burst.lua` from the repository root. The test simulates spell data delays, rapid switches and combat with mocked WoW APIs. In Retail, keep the editor open while switching skills both ways. Check the icon and name before and after remounting, try both keys in flight, then land and check the regular bindings.
+When both burst spells appear on the Skyriding bar, the development branch prefers the slot matching the selected skill. If only one burst slot appears, both shortcuts still use it.
+
+Run these offline checks from the repository root with mocked WoW APIs.
+
+- `lua tests/burst.lua` checks the editor during spell data delays, rapid switches and combat.
+- `lua tests/native.lua` checks both shortcuts when burst slots coexist, move or disappear.
+
+In Retail, keep the editor open while switching skills both ways. Check the icon and name before and after remounting, try both keys in flight, then land and check the regular bindings.
 
 ## Set your keys
 

@@ -75,15 +75,21 @@ end
 -- The Skyriding bonus page starts at 121. Follow the actual burst slot.
 local function syncNative()
     if not flight or InCombatLockdown() or not GetActionInfo then return end
-    local command
+    local slot
     for i = 1, 12 do
         local kind, id = GetActionInfo(120 + i)
         if not (issecretvalue and (issecretvalue(kind) or issecretvalue(id)))
             and kind == "spell" and (id == 418592 or id == 361584) then
-            command = "ACTIONBUTTON" .. i
-            break
+            -- Prefer the selected skill if both IDs appear. Keep the first
+            -- native candidate if the page only reports the other ID.
+            if id == W.burst then
+                slot = i
+                break
+            end
+            slot = slot or i
         end
     end
+    local command = slot and "ACTIONBUTTON" .. slot
     if flight:GetAttribute("nativeBurst") ~= command then
         flight:SetAttribute("nativeBurst", command)
         flight:Execute(install)
@@ -126,12 +132,12 @@ end
 
 local function refreshSpell()
     if InCombatLockdown() then return end
-    syncNative()
     local nextSpell = resolveBurst()
     if nextSpell ~= W.burst then
         W.burst = nextSpell
         if buttons.burst then buttons.burst:SetAttribute("spell", nextSpell) end
     end
+    syncNative()
     -- Spell data can catch up after the trait ID has already changed.
     if W.RefreshBurst then W.RefreshBurst() end
 end
