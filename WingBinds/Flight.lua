@@ -73,8 +73,8 @@ function W.Spell(action)
 end
 
 -- The Skyriding bonus page starts at 121. Follow the actual burst slot.
-local function syncNative()
-    if not flight or InCombatLockdown() or not GetActionInfo then return end
+local function updateNative()
+    if not GetActionInfo then return end
     local slot
     for i = 1, 12 do
         local kind, id = GetActionInfo(120 + i)
@@ -92,6 +92,12 @@ local function syncNative()
     local command = slot and "ACTIONBUTTON" .. slot
     if flight:GetAttribute("nativeBurst") ~= command then
         flight:SetAttribute("nativeBurst", command)
+        return true
+    end
+end
+
+local function syncNative()
+    if flight and not InCombatLockdown() and updateNative() then
         flight:Execute(install)
     end
 end
@@ -112,7 +118,6 @@ local function setup()
         flight:SetAttribute("target" .. i, buttons[W.owner[slot].id]:GetName())
     end
     flight:SetAttribute("_onstate-wingflight", install)
-    RegisterStateDriver(flight, "wingflight", condition)
 end
 
 function W.InFlight()
@@ -121,13 +126,20 @@ end
 
 function W.Apply()
     if InCombatLockdown() then return end
-    if not flight then setup() end
+    local initial = not flight
+    if initial then setup() end
     flight:SetAttribute("armed", W.db.enabled)
     for i, slot in ipairs(W.slots) do
         flight:SetAttribute("key" .. i, W.db.keys[slot])
     end
-    flight:Execute(install)
-    syncNative()
+    updateNative()
+    -- Registration evaluates the state immediately, including on an airborne
+    -- reload. Give the first pass the complete layout and native command.
+    if initial then
+        RegisterStateDriver(flight, "wingflight", condition)
+    else
+        flight:Execute(install)
+    end
 end
 
 local function refreshSpell()

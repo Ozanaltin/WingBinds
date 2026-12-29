@@ -1,7 +1,8 @@
 -- Minimal Retail UI double. Each call loads a fresh addon and a private set
 -- of globals. This exercises Lua callbacks, not the client's secure sandbox.
 return function(db)
-    local sim = { frames = {}, timers = {}, overrides = {}, writes = 0, installs = 0 }
+    local sim = { frames = {}, timers = {}, overrides = {}, writes = 0, installs = 0,
+        drivers = 0, bindings = {} }
     local env = {
         WingBindsDB = db, UIParent = {}, UISpecialFrames = {}, SlashCmdList = {},
         Settings = { RegisterCanvasLayoutCategory = function() return {} end,
@@ -69,6 +70,7 @@ return function(db)
     function frame:ClearBindings() sim.overrides = {} end
     function frame:SetBinding(priority, key, command)
         assert(priority)
+        table.insert(sim.bindings, { key = key, command = command })
         sim.overrides[key] = command
     end
     function frame:SetBindingClick(priority, key, name, button)
@@ -83,12 +85,16 @@ return function(db)
         run(self, snippet)
     end
     function env.RegisterStateDriver(f, state, condition)
+        assert(not sim.combat, "driver registration in combat")
+        sim.drivers = sim.drivers + 1
         sim.condition = condition
         function sim.state(value)
+            if f.attrs["state-" .. state] == value then return end
             f.attrs["state-" .. state] = value
             run(f, f.attrs["_onstate-" .. state])
         end
-        sim.state("ground")
+        -- Retail resolves the condition on registration, even in midair.
+        sim.state(sim.initialState or "ground")
     end
     function sim.event(event, ...)
         for _, f in ipairs(sim.frames) do

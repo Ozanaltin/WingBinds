@@ -24,6 +24,7 @@ Run these offline checks from the repository root with mocked WoW APIs.
 
 - `lua tests/burst.lua` checks the editor during spell data delays, rapid switches and combat.
 - `lua tests/native.lua` checks both shortcuts when burst slots coexist, move or disappear.
+- `lua tests/reload.lua` checks deferred setup after combat, paused and empty layouts, and edits during a slot change. It injects flight states. Check vehicle entry, landing and takeoff in Retail to verify the actual state changes.
 
 In Retail, keep the editor open while switching skills both ways. Check the icon and name before and after remounting, try both keys in flight, then land and check the regular bindings.
 
