@@ -237,12 +237,20 @@ local function onSlot(self, mouse)
     end
 end
 
-local function capture(raw)
+local function capture(raw, mouseDown)
     if not pending or not pending.slot then return end
     if InCombatLockdown() then W.CancelCapture() return end
     if raw == "BACKSPACE" then change(pending.slot, nil) return end
-    local key = W.CaptureKey(raw)
-    if key then change(pending.slot, key) end
+    if pending.button then return end
+    local key, unsupported = W.CaptureKey(raw)
+    if unsupported then
+        cover.body:SetText("Unsupported shortcut. Try again with only Shift, Ctrl or Alt.")
+    elseif key and mouseDown then
+        -- Remember modifiers at press time, but keep the cover up until release.
+        pending.button, pending.key = raw, key
+    elseif key then
+        change(pending.slot, key)
+    end
 end
 
 local function buildCover()
@@ -281,8 +289,15 @@ local function buildCover()
     cover:SetScript("OnKeyDown", function(_, key)
         if key == "ESCAPE" then W.CancelCapture() else capture(key) end
     end)
-    cover:SetScript("OnMouseUp", function(_, key)
-        if key == "LeftButton" or key == "RightButton" then W.CancelCapture() else capture(key) end
+    cover:SetScript("OnMouseDown", function(_, button)
+        if button ~= "LeftButton" and button ~= "RightButton" then capture(button, true) end
+    end)
+    cover:SetScript("OnMouseUp", function(_, button)
+        if button == "LeftButton" or button == "RightButton" then
+            W.CancelCapture()
+        elseif pending and pending.button == button then
+            change(pending.slot, pending.key)
+        end
     end)
     cover:SetScript("OnMouseWheel", function(_, delta)
         if delta ~= 0 then capture(delta > 0 and "MOUSEWHEELUP" or "MOUSEWHEELDOWN") end

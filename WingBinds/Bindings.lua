@@ -53,13 +53,16 @@ function W.CaptureKey(raw)
     local base = GetConvertedKeyOrButton and GetConvertedKeyOrButton(raw) or raw
     if base == "MiddleButton" then base = "BUTTON3" end
     base = base:upper()
-    if not validBase(base) or (IsKeyPressIgnoredForBinding and IsKeyPressIgnoredForBinding(base)) then
+    if base == "META" or not validBase(base) then return nil end
+    if IsKeyPressIgnoredForBinding and IsKeyPressIgnoredForBinding(base) then
         return nil
     end
+    -- Never retry an unsupported chord (e.g. Meta+Q) with fewer modifiers.
     if CreateKeyChordStringUsingMetaKeyState then
         local native = normalize(CreateKeyChordStringUsingMetaKeyState(base))
-        if native then return native end
+        return native, not native
     end
+    if IsMetaKeyDown and IsMetaKeyDown() then return nil, true end
     return chord(base, IsAltKeyDown(), IsControlKeyDown(), IsShiftKeyDown())
 end
 

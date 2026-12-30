@@ -48,6 +48,9 @@ return function(db)
     function frame:IsEnabled() return self.enabled end
     function frame:SetEnabled(value) self.enabled = value end
     function frame:IsShown() return self.shown end
+    function frame:SetShown(value)
+        if value then self:Show() else self:Hide() end
+    end
     function frame:SetScript(key, fn) self.scripts[key] = fn end
     function frame:RegisterEvent(key) self.events[key] = true end
     function frame:UnregisterEvent(key) self.events[key] = nil end
