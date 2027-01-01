@@ -24,12 +24,12 @@ local install = [[
 
 -- Read only the Skyriding tree. Choice spells differ from castable spells.
 local cast = { [447981]=361584, [447982]=418592, [361584]=361584, [418592]=418592 }
-local cachedConfig, cachedNode
+local cachedConfig, cachedNode, retryPending
 local function readChoice()
     local t = C_Traits
     local config = t.GetConfigIDBySystemID(1)
     if not config then return end
-    if cachedConfig ~= config then cachedConfig, cachedNode = config, nil end
+    if cachedConfig ~= config then cachedConfig, cachedNode, retryPending = config, nil, nil end
     local function inspect(id)
         local node = t.GetNodeInfo(config, id)
         if not node then return end
@@ -40,16 +40,22 @@ local function readChoice()
         local entry = t.GetEntryInfo(config, selected)
         local def = entry and entry.definitionID and t.GetDefinitionInfo(entry.definitionID)
         local spell = def and (cast[def.spellID] or cast[def.overriddenSpellID])
-        if spell then cachedNode = id; return spell end
+        if spell then cachedNode, retryPending = id, nil; return spell end
     end
-    if cachedNode then return inspect(cachedNode) end
+    -- A node can stop resolving even when the config ID stays the same.
+    -- Keep probing it during a gap, but share one delayed tree retry.
+    if cachedNode then
+        local spell = inspect(cachedNode)
+        if spell or retryPending then return spell end
+    end
     local info = t.GetConfigInfo(config)
     for _, tree in ipairs(info and info.treeIDs or {}) do
         for _, id in ipairs(t.GetTreeNodes(tree) or {}) do
-            local spell = inspect(id)
+            local spell = id ~= cachedNode and inspect(id)
             if spell then return spell end
         end
     end
+    if cachedNode then retryPending = true end
 end
 
 local function resolveBurst()
@@ -142,9 +148,13 @@ function W.Apply()
     end
 end
 
-local function refreshSpell()
+local afterCommit
+local function refreshSpell(delayed)
     if InCombatLockdown() then return end
     local nextSpell = resolveBurst()
+    if retryPending then
+        if delayed then retryPending = nil else afterCommit() end
+    end
     if nextSpell ~= W.burst then
         W.burst = nextSpell
         if buttons.burst then buttons.burst:SetAttribute("spell", nextSpell) end
@@ -156,12 +166,12 @@ end
 
 W.SyncSkill = refreshSpell
 local queued = false
-local function afterCommit()
+afterCommit = function()
     if queued then return end
     queued = true
     C_Timer.After(0.25, function()
-        queued = false
-        refreshSpell()
+        queued, retryPending = false, nil
+        refreshSpell(true)
     end)
 end
 
@@ -196,6 +206,7 @@ events:SetScript("OnEvent", function(self, event, ...)
             afterCommit()
         end
     elseif event == "PLAYER_REGEN_DISABLED" then
+        retryPending = nil
         W.CancelCapture()
         W.Refresh()
     else
